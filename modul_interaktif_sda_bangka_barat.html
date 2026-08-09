@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modul Interaktif Tupoksi SDA Bangka Barat</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fcfaf7;
+            color: #2d3748;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background-color: #3182ce;
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .active-tab {
+            border-bottom: 3px solid #3182ce;
+            color: #3182ce;
+            font-weight: 600;
+        }
+
+        .btn-action {
+            background: linear-gradient(135deg, #3182ce 0%, #2c5282 100%);
+            transition: opacity 0.3s ease;
+        }
+
+        .btn-action:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-white/90 border-b border-gray-200 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-xl">B</div>
+                <div>
+                    <h1 class="text-lg font-bold leading-none text-blue-900">SDA BANGKA BARAT</h1>
+                    <p class="text-xs text-gray-500 uppercase tracking-widest">Dinas PUPR Kabupaten</p>
+                </div>
+            </div>
+            <div class="flex gap-6 overflow-x-auto pb-2 md:pb-0 w-full md:w-auto">
+                <a href="#home" class="nav-link text-sm font-medium whitespace-nowrap">Dashboard</a>
+                <a href="#tupoksi" class="nav-link text-sm font-medium whitespace-nowrap">Struktur & Tupoksi</a>
+                <a href="#domain" class="nav-link text-sm font-medium whitespace-nowrap">Domain Teknis</a>
+                <a href="#kasus" class="nav-link text-sm font-medium whitespace-nowrap">Studi Kasus</a>
+                <a href="#simulasi" class="nav-link text-sm font-medium whitespace-nowrap text-blue-600 font-bold">Simulasi</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 py-8 space-y-16">
+
+        <!-- Section: Home & Dashboard -->
+        <section id="home" class="scroll-mt-24">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div>
+                    <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-3 py-1 rounded-full uppercase">Pusat Informasi Digital</span>
+                    <h2 class="text-4xl md:text-5xl font-bold mt-4 leading-tight text-gray-900">
+                        Manajemen Terpadu <span class="text-blue-600">Sumber Daya Air</span> Bangka Barat
+                    </h2>
+                    <p class="mt-6 text-gray-600 leading-relaxed">
+                        Selamat datang di modul interaktif Bidang SDA DPUPR Kabupaten Bangka Barat. Wilayah ini memiliki karakteristik hidrologis unik dengan garis pantai panjang dan dominasi lahan pasca-tambang yang memerlukan pengelolaan teknis strategis untuk ketahanan air dan mitigasi bencana.
+                    </p>
+                    <div class="mt-8 grid grid-cols-2 gap-4">
+                        <div class="p-4 border-l-4 border-blue-500 bg-blue-50">
+                            <p class="text-2xl font-bold text-blue-900">18.606 Ha</p>
+                            <p class="text-sm text-gray-600">Area Bekas Tambang (Kolong)</p>
+                        </div>
+                        <div class="p-4 border-l-4 border-green-500 bg-green-50">
+                            <p class="text-2xl font-bold text-green-900">184.898 Ha</p>
+                            <p class="text-sm text-gray-600">Peruntukan Perkebunan</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-card p-6 rounded-3xl">
+                    <h3 class="text-center font-bold mb-4 text-gray-700">Proporsi Penggunaan Lahan Bangka Barat</h3>
+                    <div class="chart-container">
+                        <canvas id="landUseChart"></canvas>
+                    </div>
+                    <p class="text-center text-xs text-gray-400 mt-4 italic">*Sumber: Data Laporan Profil SDA Bangka Barat</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Struktur & Tupoksi -->
+        <section id="tupoksi" class="scroll-mt-24">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl font-bold text-gray-900">Struktur Organisasi & Mandat Utama</h3>
+                <p class="text-gray-600 mt-4 max-w-2xl mx-auto">Sesuai Perda No. 3 Tahun 2023, Bidang SDA dipimpin oleh Kepala Bidang yang membawahi Kelompok Jabatan Fungsional dengan pembagian peran yang spesifik.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Kabid -->
+                <div class="md:col-span-3 glass-card p-8 rounded-2xl border-t-8 border-blue-600 cursor-pointer" onclick="updateRoleDetail('kabid')">
+                    <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                        <div class="text-center md:text-left">
+                            <h4 class="text-xl font-bold text-blue-900">Kepala Bidang Sumber Daya Air</h4>
+                            <p class="text-gray-500 italic">Pimpinan Strategis & Kebijakan Teknis</p>
+                        </div>
+                        <span class="text-blue-600 font-semibold px-4 py-2 bg-blue-50 rounded-lg">Klik untuk Detail Tupoksi</span>
+                    </div>
+                </div>
+
+                <!-- Fungsional 1 -->
+                <div class="glass-card p-6 rounded-2xl border-t-4 border-blue-400 cursor-pointer" onclick="updateRoleDetail('irigasi')">
+                    <h4 class="font-bold text-lg text-gray-800">Fungsional Irigasi & Rawa</h4>
+                    <p class="text-sm text-gray-500 mt-2">Kewenangan DI < 1.000 Hektar</p>
+                </div>
+
+                <!-- Fungsional 2 -->
+                <div class="glass-card p-6 rounded-2xl border-t-4 border-cyan-400 cursor-pointer" onclick="updateRoleDetail('dayarusak')">
+                    <h4 class="font-bold text-lg text-gray-800">Fungsional Daya Rusak Air</h4>
+                    <p class="text-sm text-gray-500 mt-2">Sungai, Pantai, & Drainase Utama</p>
+                </div>
+
+                <!-- Fungsional 3 -->
+                <div class="glass-card p-6 rounded-2xl border-t-4 border-teal-400 cursor-pointer" onclick="updateRoleDetail('om')">
+                    <h4 class="font-bold text-lg text-gray-800">Fungsional O&M & Konservasi</h4>
+                    <p class="text-sm text-gray-500 mt-2">Hidrologi, P3A, & Pemeliharaan</p>
+                </div>
+            </div>
+
+            <div id="role-display" class="mt-8 bg-white p-8 rounded-2xl shadow-sm border border-gray-100 min-h-[200px]">
+                <div class="flex items-center gap-4 mb-4">
+                    <div id="role-icon" class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold text-2xl">?</div>
+                    <h4 id="role-title" class="text-2xl font-bold text-gray-800 text-blue-900">Pilih Jabatan untuk Melihat Tupoksi</h4>
+                </div>
+                <ul id="role-list" class="space-y-3 text-gray-600 list-disc pl-6">
+                    <li>Pilih salah satu kotak di atas untuk menampilkan rincian tugas pokok dan fungsi sesuai regulasi SOTK terbaru.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Section: Domain Operasional (Tabs) -->
+        <section id="domain" class="scroll-mt-24">
+            <div class="bg-blue-900 text-white rounded-3xl overflow-hidden">
+                <div class="p-8 md:p-12">
+                    <h3 class="text-3xl font-bold">Domain Operasional Teknis</h3>
+                    <p class="text-blue-200 mt-4 max-w-xl">Eksplorasi tiga pilar utama pengelolaan SDA di Kabupaten Bangka Barat.</p>
+                </div>
+                <div class="flex bg-blue-800/50 p-2 gap-2">
+                    <button onclick="showDomain(1)" id="btn-d1" class="flex-1 py-3 text-sm font-bold rounded-xl active-tab bg-white">IRIGASI & RAWA</button>
+                    <button onclick="showDomain(2)" id="btn-d2" class="flex-1 py-3 text-sm font-bold rounded-xl text-blue-300">DAYA RUSAK & PANTAI</button>
+                    <button onclick="showDomain(3)" id="btn-d3" class="flex-1 py-3 text-sm font-bold rounded-xl text-blue-300">O&M & KONSERVASI</button>
+                </div>
+                <div class="p-8 md:p-12 bg-white text-gray-800">
+                    <div id="domain-content" class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                        <div>
+                            <h4 id="domain-title" class="text-2xl font-bold text-blue-900">Pengelolaan Irigasi & Rawa</h4>
+                            <p id="domain-desc" class="mt-4 leading-relaxed">
+                                Fokus pada perencanaan, pembangunan, dan rehabilitasi jaringan irigasi pada Daerah Irigasi (DI) dengan luas di bawah 1.000 Hektar. Mencakup integrasi sistem digital SIPURI untuk manajemen aset sawah.
+                            </p>
+                            <div class="mt-6 space-y-4">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-2 h-2 bg-blue-600 rounded-full"></span>
+                                    <span id="domain-f1">Modernisasi Pompa Irigasi (LMS)</span>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <span class="w-2 h-2 bg-blue-600 rounded-full"></span>
+                                    <span id="domain-f2">Rehabilitasi Jaringan Primer/Sekunder</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="relative bg-gray-100 rounded-2xl h-64 overflow-hidden flex items-center justify-center p-6 text-center">
+                           <div id="domain-visual" class="text-blue-900 space-y-2">
+                                <p class="text-4xl font-black">DI < 1.000 Ha</p>
+                                <p class="text-sm font-medium uppercase tracking-widest">Kewenangan Kabupaten</p>
+                           </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Studi Kasus Mentok -->
+        <section id="kasus" class="scroll-mt-24">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <div class="space-y-6">
+                    <div class="inline-block px-4 py-1 bg-orange-100 text-orange-800 rounded-full text-xs font-bold">STUDI KASUS UNGGULAN</div>
+                    <h3 class="text-3xl font-bold text-gray-900">Sinergi Penanganan Banjir Mentok: Kolam Retensi Kampung Ulu</h3>
+                    <p class="text-gray-600">
+                        Mengatasi tantangan banjir tahunan di Mentok yang melanda 65 Ha permukiman akibat limpasan Bukit Menumbing dan pasang air laut (rob).
+                    </p>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-white p-4 rounded-xl border border-gray-200">
+                            <p class="text-xs text-gray-500 uppercase">Kapasitas Tampung</p>
+                            <p class="text-xl font-bold text-blue-700">100.000 m³</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl border border-gray-200">
+                            <p class="text-xs text-gray-500 uppercase">Luas Lahan</p>
+                            <p class="text-xl font-bold text-blue-700">3,8 Hektar</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <h4 class="font-bold text-gray-800">Tahapan Kerja Bidang SDA:</h4>
+                        <div class="flex gap-4">
+                            <div class="flex flex-col items-center">
+                                <div class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">1</div>
+                                <div class="w-0.5 h-full bg-gray-200"></div>
+                            </div>
+                            <div class="pb-6">
+                                <p class="font-bold text-sm">Pra-Konstruksi</p>
+                                <p class="text-xs text-gray-500">Penyusunan usulan penaksir harga lahan (Appraisal) & Dokumen Lingkungan.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="flex flex-col items-center">
+                                <div class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">2</div>
+                                <div class="w-0.5 h-full bg-gray-200"></div>
+                            </div>
+                            <div class="pb-6">
+                                <p class="font-bold text-sm">Konstruksi</p>
+                                <p class="text-xs text-gray-500">Pengawasan integrasi sistem drainase perkotaan dengan inlet kolam.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="flex flex-col items-center">
+                                <div class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">3</div>
+                            </div>
+                            <div class="pb-2">
+                                <p class="font-bold text-sm">O&M Pasca-Konstruksi</p>
+                                <p class="text-xs text-gray-500">Pengerukan sedimen rutin & pengoperasian pintu air muara.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-8 rounded-3xl border border-gray-100 flex flex-col justify-center">
+                    <h4 class="text-center font-bold mb-6 text-gray-700">Analisis Reduksi Banjir Kota Mentok</h4>
+                    <div class="chart-container">
+                        <canvas id="mentokFloodChart"></canvas>
+                    </div>
+                    <div class="mt-8 p-4 bg-orange-50 border border-orange-100 rounded-xl">
+                        <p class="text-sm text-orange-800 leading-tight">
+                            <strong>Catatan Teknis:</strong> Meskipun kapasitas 100.000m³ telah beroperasi, sistem saat ini baru mampu mereduksi ~10-15% area genangan. Diperlukan penambahan kolam penampung di zona hulu Bukit Menumbing.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Simulasi Skenario -->
+        <section id="simulasi" class="scroll-mt-24">
+            <div class="bg-gradient-to-br from-blue-700 to-blue-900 rounded-3xl p-8 md:p-16 text-white text-center">
+                <h3 class="text-3xl font-bold">Simulasi Pengambilan Keputusan</h3>
+                <p class="mt-4 text-blue-100 max-w-2xl mx-auto">Skenario: Terjadi banjir bandang di Kecamatan Parittiga yang merusak jalan kabupaten, gorong-gorong sungai, dan tanggul pelindung tebing. Apa tindakan operasional Anda sebagai staf SDA?</p>
+                
+                <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <button onclick="checkSim(1)" class="p-6 bg-white/10 hover:bg-white/20 border border-white/20 rounded-2xl transition-all text-left">
+                        <span class="block text-2xl mb-2">A</span>
+                        <p class="text-sm">Melimpahkan ke Dishub karena ini adalah masalah akses transportasi jalan umum.</p>
+                    </button>
+                    <button onclick="checkSim(2)" class="p-6 bg-white/10 hover:bg-white/20 border border-white/20 rounded-2xl transition-all text-left">
+                        <span class="block text-2xl mb-2">B</span>
+                        <p class="text-sm">Menerjunkan tim teknis untuk mengukur kerusakan tanggul & gorong-gorong untuk intervensi darurat.</p>
+                    </button>
+                    <button onclick="checkSim(3)" class="p-6 bg-white/10 hover:bg-white/20 border border-white/20 rounded-2xl transition-all text-left">
+                        <span class="block text-2xl mb-2">C</span>
+                        <p class="text-sm">Menunggu pihak Balai Wilayah Sungai (BWS) melakukan tender perbaikan permanen.</p>
+                    </button>
+                </div>
+
+                <div id="sim-feedback" class="mt-8 hidden p-6 rounded-2xl bg-white text-blue-900 font-medium">
+                    <!-- Dynamic Feedback -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: KPI Dashboard -->
+        <section id="kpi" class="scroll-mt-24 pb-12">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl font-bold text-gray-900">Key Performance Indicators (KPI)</h3>
+                <p class="text-gray-600 mt-4">Monitoring keberhasilan pelaksanaan Tupoksi Bidang SDA.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="glass-card p-6 rounded-2xl text-center">
+                    <p class="text-xs text-gray-500 font-bold uppercase mb-2">Indeks Irigasi (IKSI)</p>
+                    <div class="text-3xl font-black text-blue-600">> 70%</div>
+                    <p class="text-xs text-gray-400 mt-2">Kategori Baik (DI < 1.000 Ha)</p>
+                </div>
+                <div class="glass-card p-6 rounded-2xl text-center">
+                    <p class="text-xs text-gray-500 font-bold uppercase mb-2">Data Hidrologi</p>
+                    <div class="text-3xl font-black text-green-600">100%</div>
+                    <p class="text-xs text-gray-400 mt-2">Update Pos TMA & Curah Hujan</p>
+                </div>
+                <div class="glass-card p-6 rounded-2xl text-center">
+                    <p class="text-xs text-gray-500 font-bold uppercase mb-2">Keaktifan P3A</p>
+                    <div class="text-3xl font-black text-orange-600">> 80%</div>
+                    <p class="text-xs text-gray-400 mt-2">Kelompok Petani Aktif</p>
+                </div>
+                <div class="glass-card p-6 rounded-2xl text-center">
+                    <p class="text-xs text-gray-500 font-bold uppercase mb-2">Pemeliharaan Rutin</p>
+                    <div class="text-3xl font-black text-purple-600">100%</div>
+                    <p class="text-xs text-gray-400 mt-2">Prasarana SDA Terawat</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-gray-900 text-white py-12 px-6">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between gap-8 border-t border-gray-800 pt-8">
+            <div class="max-w-xs">
+                <h5 class="text-xl font-bold mb-4">SDA DPUPR Bangka Barat</h5>
+                <p class="text-gray-400 text-sm leading-relaxed italic">
+                    "Mengelola air untuk kehidupan, membangun infrastruktur untuk kemakmuran berkelanjutan di Negeri Sejiran Setason."
+                </p>
+            </div>
+            <div class="flex gap-12">
+                <div>
+                    <h6 class="font-bold mb-4 text-blue-400">Navigasi</h6>
+                    <ul class="text-sm text-gray-400 space-y-2">
+                        <li><a href="#tupoksi" class="hover:text-white">Struktur</a></li>
+                        <li><a href="#domain" class="hover:text-white">Domain Kerja</a></li>
+                        <li><a href="#simulasi" class="hover:text-white">Simulasi</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h6 class="font-bold mb-4 text-blue-400">Regulasi Utama</h6>
+                    <ul class="text-sm text-gray-400 space-y-2">
+                        <li>Perda 3/2023</li>
+                        <li>Perbup 16/2020</li>
+                        <li>UU No. 17/2019</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="text-center mt-12 text-xs text-gray-600">
+            &copy; 2024 Dinas Pekerjaan Umum dan Penataan Ruang Kabupaten Bangka Barat. All Rights Reserved.
+        </div>
+    </footer>
+
+    <script>
+        // Data Storage
+        const roles = {
+            kabid: {
+                title: "Tupoksi Kepala Bidang SDA",
+                icon: "KB",
+                tasks: [
+                    "Merumuskan kebijakan teknis operasional irigasi, rawa, sungai, dan pantai.",
+                    "Pengoordinasian DED, Studi Kelayakan, dan Dokumen Lingkungan sarana SDA.",
+                    "Pengendalian pembangunan, rehabilitasi, serta operasi dan pemeliharaan (OP).",
+                    "Fasilitasi pembinaan kelembagaan masyarakat pemakai air (P3A).",
+                    "Pemantauan, evaluasi, dan pengelolaan data hidrologi daerah."
+                ]
+            },
+            irigasi: {
+                title: "Fungsional Irigasi & Rawa",
+                icon: "IR",
+                tasks: [
+                    "Perencanaan dan konstruksi jaringan irigasi primer/sekunder DI < 1.000 Ha.",
+                    "Pengelolaan jaringan irigasi rawa dan tambak.",
+                    "Pemutakhiran database jaringan irigasi melalui aplikasi SIPURI.",
+                    "Fasilitasi program Listrik Masuk Sawah (LMS) untuk efisiensi pompa.",
+                    "Inventarisasi aset irigasi secara geospasial."
+                ]
+            },
+            dayarusak: {
+                title: "Fungsional Daya Rusak Air",
+                icon: "DR",
+                tasks: [
+                    "Penyelenggaraan pembangunan tanggul sungai dan perkuatan tebing.",
+                    "Pembangunan struktur pengaman pantai (breakwater/seawall).",
+                    "Pengelolaan kolam retensi, polder, dan pintu air utama.",
+                    "Pemeliharaan sistem drainase utama perkotaan yang terhubung ke sungai.",
+                    "Mitigasi dampak banjir limpasan hulu dan banjir rob pesisir."
+                ]
+            },
+            om: {
+                title: "Fungsional O&M & Konservasi",
+                icon: "OM",
+                tasks: [
+                    "Operasi dan pemeliharaan rutin seluruh infrastruktur keairan.",
+                    "Pengelolaan sistem informasi hidrologi (stasiun hujan & pos TMA).",
+                    "Pemantauan kualitas air irigasi menggunakan sensor digital (IoT).",
+                    "Pembinaan partisipatif kelembagaan P3A dan Komunitas Peduli Sungai.",
+                    "Pengawasan alokasi dan izin pemanfaatan air daerah."
+                ]
+            }
+        };
+
+        const domains = [
+            {
+                title: "Pengelolaan Irigasi & Rawa",
+                desc: "Fokus pada perencanaan, pembangunan, dan rehabilitasi jaringan irigasi pada Daerah Irigasi (DI) dengan luas di bawah 1.000 Hektar. Mencakup integrasi sistem digital SIPURI untuk manajemen aset sawah.",
+                f1: "Modernisasi Pompa Irigasi (LMS)",
+                f2: "Rehabilitasi Jaringan Primer/Sekunder",
+                visual: "DI < 1.000 Ha"
+            },
+            {
+                title: "Pengendalian Daya Rusak & Pantai",
+                desc: "Menangani infrastruktur pelindung di sepanjang sungai dan pesisir Bangka Barat. Fokus utama adalah pengurangan risiko banjir bandang dan pengamanan garis pantai dari abrasi.",
+                f1: "Tanggul Sungai & Seawall",
+                f2: "Polder & Kolam Retensi Mentok",
+                visual: "Mitigasi Banjir"
+            },
+            {
+                title: "O&M dan Konservasi SDA",
+                desc: "Memastikan seluruh aset fisik tetap berfungsi optimal melalui pemeliharaan berkala serta menjaga ketersediaan data hidrologi yang akurat sebagai dasar perencanaan.",
+                f1: "Sistem Hidrologi Digital",
+                f2: "Pembinaan P3A & Kelembagaan",
+                visual: "Operasi & Rawat"
+            }
+        ];
+
+        // Functions
+        function updateRoleDetail(roleKey) {
+            const data = roles[roleKey];
+            document.getElementById('role-title').innerText = data.title;
+            document.getElementById('role-icon').innerText = data.icon;
+            
+            const list = document.getElementById('role-list');
+            list.innerHTML = "";
+            data.tasks.forEach(task => {
+                const li = document.createElement('li');
+                li.innerText = task;
+                list.appendChild(li);
+            });
+            
+            document.getElementById('role-display').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function showDomain(idx) {
+            const data = domains[idx-1];
+            document.getElementById('domain-title').innerText = data.title;
+            document.getElementById('domain-desc').innerText = data.desc;
+            document.getElementById('domain-f1').innerText = data.f1;
+            document.getElementById('domain-f2').innerText = data.f2;
+            document.getElementById('domain-visual').innerHTML = `<p class="text-4xl font-black">${data.visual}</p><p class="text-sm font-medium uppercase tracking-widest">Kewenangan Kabupaten</p>`;
+            
+            // Update button styles
+            for(let i=1; i<=3; i++) {
+                const btn = document.getElementById(`btn-d${i}`);
+                if(i === idx) {
+                    btn.classList.add('active-tab', 'bg-white');
+                    btn.classList.remove('text-blue-300');
+                } else {
+                    btn.classList.remove('active-tab', 'bg-white');
+                    btn.classList.add('text-blue-300');
+                }
+            }
+        }
+
+        function checkSim(ans) {
+            const feedback = document.getElementById('sim-feedback');
+            feedback.classList.remove('hidden');
+            if(ans === 2) {
+                feedback.innerHTML = "✅ <strong>Jawaban Tepat!</strong> Sesuai mandat Tupoksi SDA dalam pengendalian daya rusak air, tim teknis wajib melakukan pendataan kerusakan infrastruktur keairan (tanggul/gorong-gorong) untuk intervensi anggaran darurat meskipun berada di jalan umum.";
+                feedback.className = "mt-8 p-6 rounded-2xl bg-green-100 text-green-900 font-medium";
+            } else if(ans === 1) {
+                feedback.innerHTML = "❌ <strong>Kurang Tepat.</strong> Meskipun akses jalan terputus, penyebab utamanya adalah kegagalan struktur pengaman sungai/drainase yang merupakan kompetensi teknis Bidang SDA.";
+                feedback.className = "mt-8 p-6 rounded-2xl bg-orange-100 text-orange-900 font-medium";
+            } else {
+                feedback.innerHTML = "❌ <strong>Kurang Tepat.</strong> Infrastruktur yang rusak berada pada kewenangan kabupaten. Menunggu pihak lain (BWS) tanpa pendataan awal melanggar fungsi tanggap darurat daerah.";
+                feedback.className = "mt-8 p-6 rounded-2xl bg-orange-100 text-orange-900 font-medium";
+            }
+        }
+
+        // Charts Initialization
+        window.onload = function() {
+            // Land Use Chart
+            new Chart(document.getElementById('landUseChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Perkebunan', 'Hutan', 'Mangrove', 'Kolong Tambang', 'Lainnya'],
+                    datasets: [{
+                        data: [184898, 36124, 21823, 18606, 56],
+                        backgroundColor: ['#2c5282', '#2f855a', '#38a169', '#ed8936', '#cbd5e0'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } }
+                    }
+                }
+            });
+
+            // Mentok Flood Chart
+            new Chart(document.getElementById('mentokFloodChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Area Rawan Awal', 'Reduksi Saat Ini', 'Sisa Area Genangan'],
+                    datasets: [{
+                        label: 'Luas Area (Hektar)',
+                        data: [65, 7, 58],
+                        backgroundColor: ['#e53e3e', '#3182ce', '#718096'],
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        };
+    </script>
+</body>
+</html>
